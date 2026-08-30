@@ -1,0 +1,32 @@
+{
+  "bgImage": null,
+  "themeColor": "#ffffff",
+  "searchEngine": "baidu",
+  "customEngines": [],
+  "customPoems": [],
+  "todos": [],
+  "notes": [],
+  "tabs": [
+    {
+      "name": "Home",
+      "shortcuts": [
+        { "title": "GitHub", "url": "https://github.com/" },
+        { "title": "YouTube", "url": "https://www.youtube.com/" }
+      ]
+    },
+    {
+      "name": "Study",
+      "shortcuts": [
+        { "title": "MDN", "url": "https://developer.mozilla.org/" },
+        { "title": "Stack Overflow", "url": "https://stackoverflow.com/" }
+      ]
+    },
+    {
+      "name": "Tool",
+      "shortcuts": [
+        { "title": "Google Translate", "url": "https://translate.google.com/" },
+        { "title": "DeepSeek", "url": "https://chat.deepseek.com/" }
+      ]
+    }
+  ]
+}

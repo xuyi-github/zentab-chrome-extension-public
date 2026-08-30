@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Zen Tab - 极简起始页",
+  "version": "2.0.3",
+  "description": "一个优雅、极简、带有诗词问候与高效管理的起始页。",
+  "key":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyi6LPOQO4WLkthbiKEyMkMxdTDKAYbihnVDkXB4GdKOc//IuHba0CChThSJ5mXlO3OgOvu1TEfYIYaCZps37tYBcZgNUmrOzIULjn5d+GM29ZUTHolcXF5smNIzNiN8XAooQgvArs5DBQtwazMbmWFGA3cXVkApR/cyrcSjHX/P5XqBShlSnx+ngdGqyw5kbwdgzUiEBHyKEpcc6KiQGDeO6a/y1ndR0+p7GQh21nbmY07qq1bwyI3yln7DSqzzl/iawSwYE61olv3CqRkRF0vroXnEVCR/Z/xN32d96HwgOxkNUpdHkG9QGM1dvStqShjY1vhKATdBSma+Uk50rUwIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "storage",
+    "history",
+    "tabs",
+    "sessions",
+    "alarms",
+    "bookmarks"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_icon": "icons/icon48.png"
+  },
+  "offline_enabled": true
+}

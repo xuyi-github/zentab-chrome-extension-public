@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen Tab Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="bg-layer"></div>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <!-- 1. 左侧：工具按钮、诗词 -->
+        <aside class="sidebar-left">
+            <div class="tools-container">
+                <button id="gen-password-btn" class="tool-btn" title="生成随机密码">密码</button>
+                <button id="gen-uuid-btn" class="tool-btn" title="生成UUID">UUID</button>
+                <button id="translate-btn" class="tool-btn" title="翻译文本">翻译</button>
+            </div>
+            <div class="poetry-wrapper">
+                <div id="greeting-poetry" class="vertical-text"></div>
+                <button id="add-poem-btn" class="icon-btn small-btn" title="添加诗词" aria-label="添加诗词">+</button>
+            </div>
+        </aside>
+
+        <!-- 2. 新增：待办清单 (ToDo) -->
+        <section class="sidebar-todo glass-panel">
+            <div class="panel-header">
+                <span class="panel-title">ToDo</span>
+                <button id="add-todo-btn" class="icon-btn small-add" aria-label="添加待办">+</button>
+            </div>
+            <ul id="todo-list" class="scrollable-list">
+                <!-- JS 动态生成 -->
+            </ul>
+        </section>
+
+        <!-- 3. 正中：搜索与 Tabs -->
+        <main class="main-content">
+            <div class="search-section">
+                <div class="search-container">
+                    <select id="search-engine-select">
+                    </select>
+                    <input type="text" id="search-input" placeholder="Search..." autocomplete="off">
+                </div>
+            </div>
+
+            <div class="apps-container">
+                <div class="tabs-nav" id="tabs-nav"></div>
+                <div class="shortcuts-viewport">
+                    <div class="shortcuts-grid" id="shortcuts-grid"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 4. 新增：笔记列表 (Notes) -->
+        <section class="sidebar-notes glass-panel">
+            <div class="panel-header">
+                <span class="panel-title">Notes</span>
+                <div class="panel-actions">
+                    <select id="note-sort-select" class="note-sort-select" aria-label="笔记排序">
+                        <option value="updated-desc">最近更新</option>
+                        <option value="updated-asc">最早更新</option>
+                        <option value="title-asc">标题 A-Z</option>
+                        <option value="title-desc">标题 Z-A</option>
+                        <option value="manual">自定义顺序</option>
+                    </select>
+                    <button id="add-note-btn" class="icon-btn small-add" aria-label="添加笔记">+</button>
+                </div>
+            </div>
+            <ul id="note-list" class="scrollable-list">
+                <!-- JS 动态生成 -->
+            </ul>
+        </section>
+
+        <!-- 5. 右侧：历史记录 / 最近打开 (可切换) -->
+        <aside class="sidebar-right glass-panel">
+            <div class="panel-header history-panel-header">
+                <button class="history-tab-btn active" data-htab="recent">最近打开</button>
+                <button class="history-tab-btn" data-htab="history">历史记录</button>
+            </div>
+            <!-- 最近打开的标签页 -->
+            <div class="history-tab-content active" id="htab-recent">
+                <ul id="recent-tabs-list" class="scrollable-list"></ul>
+            </div>
+            <!-- 历史记录内容 -->
+            <div class="history-tab-content" id="htab-history">
+                <ul id="history-list" class="history-list scrollable-list"></ul>
+                <div id="history-loading" class="loading-text hidden">加载更多...</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 底部设置按钮 -->
+    <button id="settings-btn" class="settings-float-btn" aria-label="打开设置">⚙️</button>
+
+    <!-- 通用输入模态框 (用于简单的单行输入) -->
+    <div id="input-modal" class="modal hidden">
+        <div class="modal-content small-modal input-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h3 id="modal-title" class="modal-title-styled">标题</h3>
+            <div id="modal-body" class="input-modal-body"></div>
+            <div class="modal-footer">
+                <button id="modal-confirm-btn" class="btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 笔记详情/编辑模态框 (大) -->
+    <div id="note-modal" class="modal hidden">
+        <div class="modal-content large-modal note-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <input type="text" id="note-title-input" placeholder="笔记标题" class="note-input-title">
+            <div class="note-tabs">
+                <button class="note-tab-btn active" data-ntab="edit" type="button">编辑</button>
+                <button class="note-tab-btn" data-ntab="preview" type="button">预览</button>
+            </div>
+            <textarea id="note-content-input" placeholder="写点什么... 支持 Markdown(# 标题、**粗体**、*斜体*、`代码`、列表、链接)" class="note-input-content"></textarea>
+            <div id="note-preview" class="note-preview hidden"></div>
+            <div class="modal-footer">
+                <span id="note-date-display" class="note-meta"></span>
+                <button id="save-note-btn" class="btn-primary">保存笔记</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content settings-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h2 class="modal-title-styled">设置</h2>
+
+            <!-- 标签页导航 -->
+            <div class="settings-tabs">
+                <button class="settings-tab-btn active" data-tab="basic">基础设置</button>
+                <button class="settings-tab-btn" data-tab="backup">备份与同步</button>
+            </div>
+
+            <!-- 标签页内容 -->
+            <div class="settings-body">
+                <!-- 基础设置标签页 -->
+                <div class="settings-tab-content active" id="tab-basic">
+                    <div class="setting-item">
+                        <label class="setting-label">主题颜色</label>
+                        <input type="color" id="theme-color-picker" class="color-picker">
+                    </div>
+                    <div class="setting-item">
+                        <label class="setting-label">色彩模式</label>
+                        <select id="color-scheme-select" class="backup-input">
+                            <option value="auto">跟随系统</option>
+                            <option value="dark">暗色</option>
+                            <option value="light">亮色</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label class="setting-label">背景图片</label>
+                        <div class="setting-controls">
+                            <input type="file" id="bg-upload" accept="image/*" class="file-input">
+                            <button id="reset-bg-btn" class="btn-secondary">恢复默认</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label class="setting-label">搜索引擎管理</label>
+                        <div class="engine-list" id="custom-engines-list">
+                            <!-- JavaScript动态生成 -->
+                        </div>
+                        <button id="add-engine-btn" class="btn-secondary" style="margin-top: 10px;">+ 添加搜索引擎</button>
+                    </div>
+                    <div class="setting-item">
+                        <label class="setting-label">导入 Chrome 书签</label>
+                        <p class="setting-description">把浏览器收藏夹的书签批量导入到快捷方式</p>
+                        <button id="import-bookmarks-btn" class="btn-secondary">打开书签选择器</button>
+                    </div>
+                    <div class="setting-item">
+                        <label class="setting-label">翻译 API</label>
+                        <p class="setting-description">Google 可直接使用免费接口；Microsoft Translator 官方 API 提供 F0 免费额度（每月 200 万字符），需要 Azure 订阅密钥。</p>
+                        <div class="backup-config-group">
+                            <select id="translation-provider" class="backup-input">
+                                <option value="google">Google（免费）</option>
+                                <option value="microsoft">Microsoft Translator（Azure F0 免费额度）</option>
+                            </select>
+                            <input type="password" id="translation-api-key" class="backup-input" placeholder="Microsoft API Key（Google 可留空）">
+                            <input type="text" id="translation-region" class="backup-input" placeholder="Microsoft 区域（可选，如 eastasia）">
+                            <input type="text" id="translation-target-language" class="backup-input" value="zh-CN" placeholder="目标语言，如 zh-CN">
+                            <button id="save-translation-config-btn" class="btn-secondary">保存翻译设置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 备份与同步标签页 -->
+                <div class="settings-tab-content" id="tab-backup">
+                    <!-- 自动备份 -->
+                    <div class="setting-item">
+                        <label class="setting-label">自动每日备份</label>
+                        <p class="setting-description">每天定时自动将配置备份到 WebDAV 和 GitHub（需先配置下方的备份账号）</p>
+                        <div class="auto-backup-toggle-row">
+                            <span class="toggle-label">启用自动备份</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-backup-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="auto-backup-options" id="auto-backup-options">
+                            <div class="backup-config-group">
+                                <label class="password-label">备份时间</label>
+                                <input type="time" id="auto-backup-time" class="backup-input" value="03:00">
+                            </div>
+                            <div class="backup-config-group">
+                                <label class="password-label">加密密码</label>
+                                <input type="password" id="auto-backup-password" class="backup-input" placeholder="自动备份加密密码（必填）">
+                            </div>
+                            <div class="auto-backup-status" id="auto-backup-status"></div>
+                            <div class="setting-controls">
+                                <button id="save-auto-backup-btn" class="btn-primary">保存设置</button>
+                                <button id="test-auto-backup-btn" class="btn-secondary">立即测试备份</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 本地备份 -->
+                    <div class="setting-item">
+                        <label class="setting-label">本地备份</label>
+                        <p class="setting-description">导出或导入加密的配置文件</p>
+                        <div class="setting-controls">
+                            <button id="export-btn" class="btn-secondary">导出配置</button>
+                            <input type="file" id="import-input" style="display:none">
+                            <button id="import-btn" class="btn-secondary">导入配置</button>
+                        </div>
+                    </div>
+
+                    <!-- WebDAV备份配置 -->
+                    <div class="setting-item">
+                        <label class="setting-label">WebDAV 云备份</label>
+                        <p class="setting-description">支持坚果云、Nextcloud等WebDAV服务</p>
+                        <div class="backup-config-group">
+                            <input type="text" id="webdav-url" placeholder="WebDAV服务器地址（如：https://dav.jianguoyun.com/dav/）" class="backup-input">
+                            <input type="text" id="webdav-username" placeholder="用户名" class="backup-input">
+                            <input type="password" id="webdav-password" placeholder="密码" class="backup-input">
+                            <div class="setting-controls">
+                                <button id="webdav-backup-btn" class="btn-secondary">备份到WebDAV</button>
+                                <button id="webdav-restore-btn" class="btn-secondary">从WebDAV恢复</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GitHub备份配置 -->
+                    <div class="setting-item">
+                        <label class="setting-label">GitHub 云备份</label>
+                        <p class="setting-description">使用GitHub Gist存储加密配置</p>
+                        <div class="backup-config-group">
+                            <input type="password" id="github-token" placeholder="GitHub Personal Access Token" class="backup-input">
+                            <div class="setting-controls">
+                                <button id="github-backup-btn" class="btn-secondary">备份到GitHub</button>
+                                <button id="github-restore-btn" class="btn-secondary">从GitHub恢复</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 密码生成模态框 -->
+    <div id="password-modal" class="modal hidden">
+        <div class="modal-content password-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h3 class="modal-title-styled">生成随机密码</h3>
+            <div class="password-modal-body">
+                <div class="password-option-group">
+                    <label class="password-label">密码长度:</label>
+                    <input type="number" id="password-length-input" class="password-input-number" min="8" max="128" value="20">
+                </div>
+                <div class="password-option-group">
+                    <label class="password-checkbox-label">
+                        <input type="checkbox" id="include-special-chars" class="password-checkbox" checked>
+                        <span>包含特殊字符</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="generate-password-btn" class="btn-primary">生成并复制</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 翻译模态框 -->
+    <div id="translation-modal" class="modal hidden">
+        <div class="modal-content large-modal translation-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h3 class="modal-title-styled">翻译文本</h3>
+            <div class="translation-toolbar">
+                <select id="translation-source-language" class="backup-input">
+                    <option value="auto">自动检测</option>
+                    <option value="zh-CN">中文</option>
+                    <option value="en">英语</option>
+                    <option value="ja">日语</option>
+                    <option value="ko">韩语</option>
+                    <option value="fr">法语</option>
+                    <option value="de">德语</option>
+                    <option value="es">西班牙语</option>
+                </select>
+                <span aria-hidden="true">→</span>
+                <select id="translation-target-language-modal" class="backup-input" aria-label="目标语言">
+                    <option value="zh-CN">中文</option>
+                    <option value="en">英语</option>
+                    <option value="ja">日语</option>
+                    <option value="ko">韩语</option>
+                    <option value="fr">法语</option>
+                    <option value="de">德语</option>
+                    <option value="es">西班牙语</option>
+                    <option value="ru">俄语</option>
+                    <option value="it">意大利语</option>
+                    <option value="pt">葡萄牙语</option>
+                </select>
+            </div>
+            <textarea id="translation-input" class="translation-input" placeholder="输入单词或句子"></textarea>
+            <div class="modal-footer">
+                <span id="translation-status" class="translation-status" role="status"></span>
+                <button id="translation-submit-btn" class="btn-primary">翻译</button>
+            </div>
+            <div id="translation-output" class="translation-output" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- 导入 Chrome 书签模态框 -->
+    <div id="bookmark-modal" class="modal hidden">
+        <div class="modal-content large-modal bookmark-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h3 class="modal-title-styled">选择要导入的书签</h3>
+            <div class="bookmark-modal-toolbar">
+                <label>导入到:
+                    <select id="bookmark-target-tab" class="backup-input"></select>
+                </label>
+                <span class="bookmark-count" id="bookmark-selected-count">已选 0 个</span>
+            </div>
+            <div class="bookmark-list" id="bookmark-list">
+                <p style="opacity:0.6; padding:10px;">加载中...</p>
+            </div>
+            <div class="modal-footer">
+                <button id="bookmark-import-btn" class="btn-primary">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加密密码输入模态框 -->
+    <div id="encryption-password-modal" class="modal hidden">
+        <div class="modal-content password-modal-content">
+            <span class="modal-close" role="button" aria-label="关闭" tabindex="0">&times;</span>
+            <h3 class="modal-title-styled" id="encryption-modal-title">输入加密密码</h3>
+            <div class="password-modal-body">
+                <div class="password-option-group">
+                    <label class="password-label">密码:</label>
+                    <input type="password" id="encryption-password-input" class="backup-input" placeholder="请输入密码">
+                </div>
+                <div class="password-option-group" id="confirm-password-group" style="display:none;">
+                    <label class="password-label">确认密码:</label>
+                    <input type="password" id="confirm-password-input" class="backup-input" placeholder="再次输入密码">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="encryption-confirm-btn" class="btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/snarkdown.min.js"></script>
+    <script src="crypto.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
